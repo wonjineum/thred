@@ -71,17 +71,20 @@ layout doesn't have that section, fall back to every [data-asin] on the page.
 .filter() removes empty values.
 
 new Set() removes duplicates.*/
-function getCartASINs(): string[] {
-  // Declared inside the function: this file runs top to bottom on page load, and
-  // a top-level const below the call site isn't initialized yet when it runs.
-  const activeCartItems = '#sc-active-cart [data-asin], [data-name="Active Items"] [data-asin]';
-  const inCart = document.querySelectorAll(activeCartItems);
-  const items = inCart.length > 0 ? inCart : document.querySelectorAll('[data-asin]');
 
-  const asins = [...items]
-    .map(item => item.getAttribute('data-asin'))
+function getCartASINs(): string[] {
+  const cartItems = document.querySelectorAll(
+    '#sc-active-cart .sc-list-item[data-asin]'
+  );
+
+  const asins = Array.from(cartItems)
+    .map((item) => item.getAttribute('data-asin'))
     .filter((asin): asin is string => Boolean(asin));
 
   return [...new Set(asins)];
 }
 
+/* Before	After
+[data-asin]	#sc-active-cart .sc-list-item[data-asin]
+Searches the entire page	Searches only inside the active cart section
+Includes saved/suggested items	Intended to include only active cart items*/
