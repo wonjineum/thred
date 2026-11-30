@@ -2,6 +2,13 @@
 // Phase 2 work: replace the placeholder selectors below with real scraping logic
 // once you're testing against actual retailer sites.
 
+import { showSidePanel, toggleSidePanel } from './sidePanel';
+
+// The Thred toolbar icon toggles the side panel on any page.
+chrome.runtime.onMessage.addListener(message => {
+  if (message?.type === 'THRED_TOGGLE') toggleSidePanel();
+});
+
 interface ScrapedProduct {
   domain: string;
   imageUrl: string | null;
@@ -45,6 +52,9 @@ function isAmazonCartPage(): boolean {
 
 if (isAmazonCartPage()) {
   console.log('[Thred] Amazon cart detected!');
+
+  // Slide the Thred panel in every time the cart opens.
+  showSidePanel();
 
   const asins = getCartASINs();
   console.log('[Thred] Cart ASINs:', asins);

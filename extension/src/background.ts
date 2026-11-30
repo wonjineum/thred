@@ -25,6 +25,13 @@ chrome.runtime.onInstalled.addListener(() => {
   console.log('[Thred] extension installed');
 });
 
+// Clicking the Thred toolbar icon slides the side panel in or out on the current page.
+chrome.action.onClicked.addListener(tab => {
+  if (tab.id === undefined) return;
+  // Fails on pages extensions can't run on (like chrome:// pages). Nothing to do there.
+  chrome.tabs.sendMessage(tab.id, { type: 'THRED_TOGGLE' }).catch(() => {});
+});
+
 chrome.runtime.onMessage.addListener((message: ThredMessage, _sender, sendResponse) => {
   if (message.type === 'SCRAPE_AMAZON_CART') {
     chrome.storage.local.set({ [LAST_ASINS_KEY]: message.asins });
