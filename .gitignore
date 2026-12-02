@@ -26,3 +26,4 @@ Thumbs.db
 extension/dist/
 extension/.output/
 .pytest_cache/
+scripts/raw/
