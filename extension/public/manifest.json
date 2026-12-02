@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "See a sustainability score for clothing items as you shop.",
   "action": {
-    "default_popup": "index.html"
+    "default_title": "Show or hide Thred"
   },
   "background": {
     "service_worker": "background.js",
@@ -14,6 +14,12 @@
     {
       "matches": ["<all_urls>"],
       "js": ["content.js"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["index.html", "index.js", "assets/*"],
+      "matches": ["<all_urls>"]
     }
   ],
   "permissions": ["storage", "activeTab"],

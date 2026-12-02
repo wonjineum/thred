@@ -20,6 +20,16 @@ const LOADING_TIMEOUT_MS = 2 * 60 * 1000;
 // sample data instead. Pick a state with ?state=ready|loading|error|empty.
 const IN_EXTENSION = typeof chrome !== 'undefined' && !!chrome.storage?.local;
 
+// True when shown inside the side panel on a web page (sidePanel.ts puts this
+// page in an iframe), false when opened on its own (e.g. the preview).
+const IN_PANEL = window.top !== window;
+
+// The arrow asks the page to slide the panel to the side.
+function collapsePanel() {
+  if (IN_PANEL) window.parent.postMessage({ type: 'THRED_COLLAPSE' }, '*');
+  else window.close();
+}
+
 // Profile menu links. TODO: fill these in once the dashboard is deployed.
 const MENU_LINKS: { label: string; url: string | null }[] = [
   { label: 'Help', url: null },
@@ -133,8 +143,14 @@ function Header({ mock }: { mock?: boolean }) {
         >
           <ProfileIcon />
         </button>
-        <button type="button" aria-label="Close" onClick={() => window.close()} className="px-1 text-lg leading-none hover:text-gray-900">
-          ×
+        <button
+          type="button"
+          aria-label="Hide panel"
+          title="Hide panel"
+          onClick={collapsePanel}
+          className="flex h-6 w-6 items-center justify-center rounded-full text-lg leading-none hover:bg-gray-100 hover:text-gray-900"
+        >
+          ›
         </button>
       </div>
       {menuOpen && (
@@ -160,7 +176,7 @@ function Header({ mock }: { mock?: boolean }) {
 
 function Shell({ children, mock }: { children: React.ReactNode; mock?: boolean }) {
   return (
-    <div className="w-[360px] bg-white p-4 font-sans text-gray-900">
+    <div className={`${IN_PANEL ? 'min-h-screen w-full' : 'w-[360px]'} bg-white p-4 font-sans text-gray-900`}>
       <Header mock={mock} />
       {children}
     </div>
@@ -460,7 +476,7 @@ function ReadyView({ state }: { state: Extract<CartState, { status: 'ready' }> }
     <Shell mock={response.mock}>
       <CartSummaryCard total={cart.average_total} count={cart.item_count} verdict={cart.verdict} />
       <Banner text={bannerText} />
-      {/* Chrome caps popups at 600px tall and scrolls the whole popup past that. */}
+      {/* The panel scrolls as a whole when there are many items. */}
       <ul className="space-y-3">
         {rows.map(({ score, item }) => (
           <ItemCard key={score.item_id} item={item} score={score} />

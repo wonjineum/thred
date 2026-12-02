@@ -84,4 +84,5 @@ export type CartState =
 // Messages between content script, popup and background.
 export type ThredMessage =
   | { type: 'SCRAPE_AMAZON_CART'; asins: string[] }
-  | { type: 'RESCORE' };
+  | { type: 'RESCORE' }
+  | { type: 'THRED_TOGGLE' }; // background -> content: show/hide the side panel
